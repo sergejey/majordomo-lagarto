@@ -22,11 +22,11 @@ $ctl = new control_modules();
    $device=SQLSelectOne("SELECT ID FROM lagartoservers WHERE 1");
    if (!$device['ID']) {
     $db->Disconnect();
-    echo "No devices found. Exit.";
+    echo $lagarto->t('LAGARTO_NO_DEVICES', 'No devices found. Exit.');
     exit;
    }
 
-echo date("H:i:s") . " running " . basename(__FILE__) . "\n";
+echo date("H:i:s") . ' ' . sprintf($lagarto->t('LAGARTO_LOG_RUNNING', 'running %s'), basename(__FILE__)) . "\n";
 
 if (class_exists('ZMQSocket')) {
 //ZMQ PHP-library available
@@ -47,10 +47,10 @@ if (class_exists('ZMQSocket')) {
    continue;
   }
 
-  echo "ZMQ server ".$servers[$i]['IP'].":".$servers[$i]['ZMQPORT']."\n";
+  echo sprintf($lagarto->t('LAGARTO_LOG_ZMQ_SERVER', 'ZMQ server %s:%s'), $servers[$i]['IP'], $servers[$i]['ZMQPORT'])."\n";
   $zmq_socket = new ZMQSocket(new ZMQContext(), ZMQ::SOCKET_SUB);
   if ($zmq_socket->connect("tcp://".$servers[$i]['IP'].":".$servers[$i]['ZMQPORT'])) {
-   echo "Connected\n";
+   echo $lagarto->t('LAGARTO_LOG_CONNECTED', 'Connected')."\n";
    $zmq_socket->setSockOpt(ZMQ::SOCKOPT_SUBSCRIBE, '');
    $connected[$i]=$servers[$i]['ID'];
    $connected_total++;
@@ -58,7 +58,7 @@ if (class_exists('ZMQSocket')) {
   } else {
    $zmq_sockets[$i]=0;
    $connected[$i]=0;
-   echo "Could not connect\n";
+   echo $lagarto->t('LAGARTO_LOG_CONNECT_FAIL', 'Could not connect')."\n";
   }
  }
 
@@ -71,7 +71,7 @@ if (class_exists('ZMQSocket')) {
      }
      $data = $zmq_sockets[$i]->recv(ZMQ::MODE_NOBLOCK);
      if ($data) {
-      echo date("H:i:s") . " Received: $data\n";
+      echo date("H:i:s") . ' ' . sprintf($lagarto->t('LAGARTO_LOG_RECEIVED', 'Received: %s'), $data) . "\n";
       $lagarto->readValues($connected[$i], '', $data);
      }
     }
@@ -101,5 +101,5 @@ while(1)
    sleep(1);
 }
 
-DebMes("Unexpected close of cycle: " . basename(__FILE__));
+DebMes(sprintf($lagarto->t('LAGARTO_LOG_UNEXPECTED_CLOSE', 'Unexpected close of cycle: %s'), basename(__FILE__)));
 
